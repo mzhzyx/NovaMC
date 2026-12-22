@@ -1,0 +1,8 @@
+{
+  "version": "4.0.1",
+  "channel": "stable",
+  "published": "2026-12-23",
+  "url": "https://mzhzyx.lanzout.com/ij9TW4jasnni",
+  "notes": "4.0.1：基于 Kimi 共享设计的 MC 风格 UI 重构 —— 左侧像素风竖排导航栏 + 横屏横幅 + 底部大号启动按钮。精简 Lite 版本（停止维护），专注完整版。修复侧边栏点击问题与版式杂乱。",
+  "mandatory": false
+}
