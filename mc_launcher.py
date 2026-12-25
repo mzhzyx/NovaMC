@@ -4711,7 +4711,7 @@ class MainWindow(QWidget):
         ]
         if not LITE:
             items += [("server", "🔗 私服"), ("tools", "🔧 工具")]
-        items.append(("settings", "⚙ 设置"))
+        items += [("news", "📋 新闻"), ("settings", "⚙ 设置")]
 
         for key, label in items:
             b = QPushButton(label)
