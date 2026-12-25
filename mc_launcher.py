@@ -4696,7 +4696,7 @@ class MainWindow(QWidget):
 
         brand = QLabel("NovaMC")
         brand.setFont(QFont("Microsoft YaHei UI", fs(11), QFont.Bold))
-        brand.setStyleSheet(f"background: transparent; color: {THEME['accent']};")
+        brand.setStyleSheet("background: transparent; color: #51cf66;")
         lay.addWidget(brand)
 
         line = QFrame(); line.setFrameShape(QFrame.HLine)
@@ -4723,11 +4723,11 @@ class MainWindow(QWidget):
                 text-align: left; padding: 6px 12px; font-size: {fs(10)}px;
                 font-family: 'Microsoft YaHei UI'; color: {THEME['sub']};
             }}
-            QPushButton:hover {{ background: {THEME['panel2']}; color: {THEME['text']}; }}
+            QPushButton:hover {{ background: rgba(128,128,128,0.15); }}
             QPushButton[active="true"] {{
-                background: {THEME['panel2']};
-                color: {THEME['accent']}; font-weight: bold;
-                border-left: 3px solid {THEME['accent']};
+                background: rgba(128,128,128,0.25);
+                color: #51cf66; font-weight: bold;
+                border-left: 3px solid #51cf66;
             }}""")
             b.clicked.connect(lambda _=None, k=key: self._nav_click(k))
             self.nav_buttons[key] = b
@@ -4737,7 +4737,7 @@ class MainWindow(QWidget):
 
         copy = QLabel("©2026 zyx7263 QQ:2807043960")
         copy.setWordWrap(True)
-        copy.setStyleSheet(f"color: {THEME['sub']}; font-size: {fs(7)}px; padding: 4px 8px;")
+        copy.setStyleSheet("color: #aaa; font-size: %dpx; padding: 4px 8px;" % fs(7))
         lay.addWidget(copy)
 
         return side
@@ -4746,12 +4746,16 @@ class MainWindow(QWidget):
         self.choose_avatar_dialog()
 
     def _nav_click(self, key):
+        for k, b in self.nav_buttons.items():
+            b.setProperty("active", "true" if k == key else "false")
+            b.style().unpolish(b)
+            b.style().polish(b)
         self.goto(key)
 
     def build_pages(self):
         self.stack = QStackedWidget()
-        pages = [self.page_home(), self.page_download(), self.page_news(),
-                 self.page_server(), self.page_tools(), self.page_settings()]
+        pages = [self.page_home(), self.page_download(), self.page_server(),
+                 self.page_tools(), self.page_settings(), self.page_news()]
         for page in pages:
             self.stack.addWidget(self._scrollable(page))
         return self.stack
@@ -5900,7 +5904,7 @@ class MainWindow(QWidget):
         self._animating_page = False
 
     def goto(self, key, animate=True):
-        keys = ("home", "download", "server", "tools", "settings")
+        keys = ("home", "download", "server", "tools", "settings", "news")
         if key not in keys:
             return
         idx = keys.index(key)
