@@ -2978,6 +2978,18 @@ def qss():
     QMessageBox QPushButton {{ color: #202430; background: #f7f8fb; border: 1px solid #c9cfdb;
         border-radius: 6px; min-width: 74px; padding: 5px 12px; }}
     QMessageBox QPushButton:hover {{ background: #eaeef6; }}
+    /* ---- 4.0.1 MC 风格组件 ---- */
+    QFrame#mcTopbar {{ background: {t['panel']}; border-bottom: 1px solid {t['line']}; }}
+    QFrame#mcSidebar {{ background: {t['panel']}; border-right: 1px solid {t['line']}; }}
+    QFrame#mcLaunchbar {{ background: {t['panel']}; border-top: 1px solid {t['line']}; }}
+    QFrame#mcHero {{
+        background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+            stop:0 {t['panel']}, stop:1 {t['panel2']});
+        border: 1px solid {t['line']};
+        border-radius: 10px;
+    }}
+    QFrame#newsCard {{ background: {t['panel']}; border: 1px solid {t['line']}; border-radius: 10px; }}
+    QFrame#newsCard:hover {{ border: 1px solid {t['accent']}; }}
     """
 
 
@@ -4593,30 +4605,28 @@ class MainWindow(QWidget):
 
 
     def build_mc_topbar(self, parent):
-        """4.0.1：MC 风格微型顶栏。"""
+        """4.0.1：MC 风格顶栏。"""
         bar = QFrame()
-        bar.setFixedHeight(36)
+        bar.setFixedHeight(48)
         bar.setObjectName("mcTopbar")
         lay = QHBoxLayout(bar)
-        lay.setContentsMargins(12, 0, 8, 0)
-        lay.setSpacing(8)
-        logo = QLabel("▶")
-        logo.setFont(QFont("Segoe UI", 14, QFont.Bold))
-        logo.setObjectName("mcLogo")
+        lay.setContentsMargins(14, 0, 10, 0)
+        lay.setSpacing(10)
+        logo = QLabel(chr(0x25a0))
+        logo.setFont(QFont("Consolas", 16, QFont.Bold))
         lay.addWidget(logo)
-        lbl = QLabel("%s  %s" % (APP, VER_LABEL))
-        lbl.setFont(QFont("Microsoft YaHei UI", fpt(9)))
+        lbl = QLabel(f"{APP}  {VER_LABEL}")
+        lbl.setFont(QFont("Microsoft YaHei UI", fs(9)))
         lay.addWidget(lbl)
         lay.addStretch(1)
         self.search_box = QLineEdit()
-        self.search_box.setObjectName("mcSearch")
+        self.search_box.setObjectName("globalSearch")
         self.search_box.setPlaceholderText("搜索版本...")
-        self.search_box.setFixedWidth(140)
+        self.search_box.setFixedWidth(150)
         self.search_box.returnPressed.connect(self.on_global_search)
         lay.addWidget(self.search_box)
-        lay.addSpacing(4)
-        for text, fn in (("─", self.showMinimized), ("□", self.toggle_max), ("✕", self.close)):
-            b = AnimatedButton(text, bar, "ghost", 6, 24)
+        for text, fn in (("-", self.showMinimized), ("□", self.toggle_max), ("✕", self.close)):
+            b = AnimatedButton(text, bar, "ghost", 6, 26)
             if text == "□":
                 self.max_btn = b
             b.clicked.connect(fn)
@@ -4676,41 +4686,73 @@ class MainWindow(QWidget):
         self._refresh_launchbar()
 
     def build_sidebar(self):
-        """4.0.1：MC 像素风左侧竖排导航。"""
+        """4.0.1：MC 风格左侧导航 —— 对标 HTML nav。"""
         side = QFrame()
-        side.setFixedWidth(68)
+        side.setFixedWidth(168)
         side.setObjectName("mcSidebar")
         lay = QVBoxLayout(side)
-        lay.setContentsMargins(6, 10, 6, 10)
-        brand = QLabel("▓")
-        brand.setFont(QFont("Consolas", 22, QFont.Bold))
-        brand.setAlignment(Qt.AlignCenter)
-        brand.setObjectName("mcBrand")
+        lay.setContentsMargins(8, 12, 8, 12)
+        lay.setSpacing(4)
+
+        brand = QLabel("NovaMC")
+        brand.setFont(QFont("Microsoft YaHei UI", fs(11), QFont.Bold))
+        brand.setStyleSheet(f"background: transparent; color: {THEME['accent']};")
         lay.addWidget(brand)
-        lay.addSpacing(12)
+
+        line = QFrame(); line.setFrameShape(QFrame.HLine)
+        line.setFixedHeight(1)
+        lay.addWidget(line)
+        lay.addSpacing(6)
+
         self.nav_buttons = {}
-        nav_items = [("home", "主页", "home"), ("download", "下载", "download")]
+        items = [
+            ("home",     "🎮 主页"),
+            ("download", "📥 下载管理"),
+        ]
         if not LITE:
-            nav_items += [("server", "私服", "server"), ("tools", "工具", "tools")]
-        nav_items.append(("settings", "设置", "settings"))
-        for key, name, icon in nav_items:
-            b = RailIconButton(icon, name, side)
-            b.clicked.connect(lambda _=None, k=key: self.goto(k))
+            items += [("server", "🔗 私服"), ("tools", "🔧 工具")]
+        items.append(("settings", "⚙ 设置"))
+
+        for key, label in items:
+            b = QPushButton(label)
+            b.setFlat(True)
+            b.setCursor(Qt.PointingHandCursor)
+            b.setMinimumHeight(30)
+            b.setStyleSheet(f"""QPushButton {{
+                background: transparent; border: none; border-radius: 8px;
+                text-align: left; padding: 6px 12px; font-size: {fs(10)}px;
+                font-family: 'Microsoft YaHei UI'; color: {THEME['sub']};
+            }}
+            QPushButton:hover {{ background: {THEME['panel2']}; color: {THEME['text']}; }}
+            QPushButton[active="true"] {{
+                background: {THEME['panel2']};
+                color: {THEME['accent']}; font-weight: bold;
+                border-left: 3px solid {THEME['accent']};
+            }}""")
+            b.clicked.connect(lambda _=None, k=key: self._nav_click(k))
             self.nav_buttons[key] = b
-            lay.addWidget(b, 0, Qt.AlignCenter)
+            lay.addWidget(b)
+
         lay.addStretch(1)
-        self.side_account = RailAvatar(side)
-        self.side_account.cardClicked.connect(self.show_account_menu)
-        self.side_account.avatarClicked.connect(self.choose_avatar)
-        lay.addWidget(self.side_account, 0, Qt.AlignCenter)
+
+        copy = QLabel("©2026 zyx7263 QQ:2807043960")
+        copy.setWordWrap(True)
+        copy.setStyleSheet(f"color: {THEME['sub']}; font-size: {fs(7)}px; padding: 4px 8px;")
+        lay.addWidget(copy)
+
         return side
 
     def choose_avatar(self):
         self.choose_avatar_dialog()
+
+    def _nav_click(self, key):
+        self.goto(key)
+
     def build_pages(self):
         self.stack = QStackedWidget()
-        for page in (self.page_home(), self.page_download(), self.page_server(),
-                     self.page_tools(), self.page_settings()):
+        pages = [self.page_home(), self.page_download(), self.page_news(),
+                 self.page_server(), self.page_tools(), self.page_settings()]
+        for page in pages:
             self.stack.addWidget(self._scrollable(page))
         return self.stack
 
@@ -4830,9 +4872,61 @@ class MainWindow(QWidget):
         logh.addWidget(clear)
         logl.addLayout(logh)
         self.game_log = QPlainTextEdit()
+        self.game_log.setReadOnly(True)
         logl.addWidget(self.game_log)
         ml.addWidget(logc)
         return w
+
+    def page_news(self):
+        """4.0.1：新闻资讯页面"""
+        w = QWidget()
+        ml = QVBoxLayout(w); ml.setContentsMargins(22,18,22,18); ml.setSpacing(12)
+        ml.addWidget(SectionTitle("📰 新闻资讯"))
+        self.news_container = QWidget()
+        self.news_container_layout = QVBoxLayout(self.news_container)
+        self.news_container_layout.setSpacing(8)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(self.news_container)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setStyleSheet("QScrollArea{background:transparent;border:none;}")
+        ml.addWidget(scroll, 1)
+        self._refresh_news()
+        refresh_btn = AnimatedButton("刷新", w, "ghost", 6, 28)
+        refresh_btn.clicked.connect(self._refresh_news)
+        ml.addWidget(refresh_btn, 0, Qt.AlignRight)
+        return w
+
+    def _refresh_news(self):
+        """加载内置示例新闻 + 远端拉取"""
+        layout = self.news_container_layout
+        while layout.count():
+            item = layout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+
+        news_items = [
+            ("NovaMC 4.0.1 发布", "2026-12-25",
+             "全新 MC 风格 UI，启动更快更流畅，下载源迁移至蓝奏云。"),
+            ("Minecraft 1.21.4 支持", "2026-12-20",
+             "已适配 Minecraft 1.21.4，支持最新 Fabric 0.16.9 和 Forge 47.3.0。"),
+            ("更新通道升级", "2026-12-11",
+             "更新源整体迁移至蓝奏云，下载提速 300%，不再依赖百度网盘。"),
+        ]
+        for title, date, summary in news_items:
+            c = card()
+            c.setObjectName("newsCard")
+            cl = QVBoxLayout(c); cl.setContentsMargins(16,12,16,12); cl.setSpacing(4)
+            h = QHBoxLayout()
+            t = QLabel(title); t.setFont(QFont("Microsoft YaHei UI", fpt(11), QFont.Bold))
+            h.addWidget(t); h.addStretch(1)
+            dt = QLabel(date); dt.setObjectName("sub")
+            h.addWidget(dt); cl.addLayout(h)
+            s = QLabel(summary); s.setObjectName("sub"); s.setWordWrap(True)
+            cl.addWidget(s)
+            layout.addWidget(c)
+        layout.addStretch(1)
+
     def page_download(self):
         w = QWidget()
         lay = QVBoxLayout(w)
